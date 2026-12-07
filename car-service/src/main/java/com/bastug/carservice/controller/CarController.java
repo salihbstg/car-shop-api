@@ -5,6 +5,7 @@ import com.bastug.carservice.dtos.CreateCarRequest;
 import com.bastug.carservice.dtos.UpdateCarRequest;
 import com.bastug.carservice.enums.FuelType;
 import com.bastug.carservice.service.CarService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,41 +24,52 @@ public class CarController {
 
 
     @PostMapping
-    public ResponseEntity<CarResponse> createCar(@Valid @RequestBody CreateCarRequest createCarRequest,@RequestHeader("Authorization") String token) {
+    @SecurityRequirement(name = "bearerToken")
+    public ResponseEntity<CarResponse> createCar(@Valid @RequestBody CreateCarRequest createCarRequest, @RequestHeader("Authorization") String token) {
         System.out.println("Gel all caars");
-        return ResponseEntity.status(HttpStatus.CREATED).body(carService.createCar(createCarRequest,token));
+        return ResponseEntity.status(HttpStatus.CREATED).body(carService.createCar(createCarRequest, token));
     }
+
     @GetMapping
+    @SecurityRequirement(name = "bearerToken")
     public ResponseEntity<Page<CarResponse>> getAllCars(
             Pageable pageable,
             @RequestParam(required = false) FuelType fuelType,
             @RequestParam(required = false) String brand
     ) {
-        if(fuelType != null && brand != null) {
-            return ResponseEntity.ok(carService.getCarsByBrandAndFuelType(fuelType,brand,pageable));
+        if (fuelType != null && brand != null) {
+            return ResponseEntity.ok(carService.getCarsByBrandAndFuelType(fuelType, brand, pageable));
         }
-        if(fuelType != null) {
+        if (fuelType != null) {
             return ResponseEntity.ok(carService.getCarsByFuelType(fuelType, pageable));
         }
-        if(brand != null) {
+        if (brand != null) {
             return ResponseEntity.ok(carService.getCarsByBrand(brand, pageable));
         }
         return ResponseEntity.ok(carService.getAllCars(pageable));
     }
+
     @GetMapping("{id}")
-    public ResponseEntity<CarResponse> getCarById(@PathVariable(name="id") Long id) {
+    @SecurityRequirement(name = "bearerToken")
+    public ResponseEntity<CarResponse> getCarById(@PathVariable(name = "id") Long id) {
         return ResponseEntity.ok(carService.getCarById(id));
     }
+
     @GetMapping("/by-customer-id")
-    public ResponseEntity<List<CarResponse>> getCarsByCustomerId(@RequestParam(name = "customerId") Long id){
+    @SecurityRequirement(name = "bearerToken")
+    public ResponseEntity<List<CarResponse>> getCarsByCustomerId(@RequestParam(name = "customerId") Long id) {
         return ResponseEntity.ok(carService.getCarsByCustomerId(id));
     }
+
     @DeleteMapping("{id}")
+    @SecurityRequirement(name = "bearerToken")
     public ResponseEntity<Void> deleteCar(@PathVariable(name = "id") Long id) {
         carService.deleteCar(id);
         return ResponseEntity.noContent().build();
     }
+
     @PatchMapping("/{id}")
+    @SecurityRequirement(name = "bearerToken")
     public ResponseEntity<CarResponse> updateCar(
             @PathVariable Long id,
             @Valid @RequestBody UpdateCarRequest request

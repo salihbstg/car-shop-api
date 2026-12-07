@@ -10,6 +10,22 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
+                .route("auth-openapi",
+                        r -> r.path("/auth/v3/api-docs")
+                                .filters(f -> f.setPath("/v3/api-docs"))
+                                .uri("http://localhost:8088"))
+                .route("cars-openapi",
+                        r -> r.path("/cars/v3/api-docs")
+                                .filters(f -> f.setPath("/v3/api-docs"))
+                                .uri("http://localhost:8082"))
+                .route("customer-openapi",
+                        r -> r.path("/customers/v3/api-docs")
+                                .filters(f -> f.setPath("/v3/api-docs"))
+                                .uri("http://localhost:8081"))
+                .route("media-openapi",
+                        r -> r.path("/media/v3/api-docs")
+                                .filters(f -> f.setPath("/v3/api-docs"))
+                                .uri("http://localhost:8083"))
                 .route("auth-service",
                         r -> r.path("/auth/**")
                                 .uri("http://localhost:8088"))
@@ -24,6 +40,7 @@ public class GatewayConfig {
                         r->r.path("/api/media/**")
                                 .uri("http://localhost:8083")
                 )
+
                 .build();
     }
 }

@@ -36,7 +36,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth ->
 
                         auth
-
+                                .requestMatchers("/v3/api-docs")
+                                .permitAll()
                                 .requestMatchers(
                                         HttpMethod.POST,
                                         "/api/v1/customers"
