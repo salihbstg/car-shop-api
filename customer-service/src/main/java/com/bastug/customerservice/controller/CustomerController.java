@@ -7,6 +7,7 @@ import com.bastug.customerservice.service.CustomerService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +28,7 @@ public class CustomerController {
 
     @GetMapping
     @SecurityRequirement(name = "bearerToken")
-    ResponseEntity<Page<CustomerResponse>> getCustomers(Pageable pageable) {
+    ResponseEntity<Page<CustomerResponse>> getCustomers(@ParameterObject Pageable pageable) {
         return ResponseEntity.ok(customerService.getCustomers(pageable));
     }
     @GetMapping("{id}")

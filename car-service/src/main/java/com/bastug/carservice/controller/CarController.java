@@ -8,6 +8,7 @@ import com.bastug.carservice.service.CarService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,15 +26,14 @@ public class CarController {
 
     @PostMapping
     @SecurityRequirement(name = "bearerToken")
-    public ResponseEntity<CarResponse> createCar(@Valid @RequestBody CreateCarRequest createCarRequest, @RequestHeader("Authorization") String token) {
-        System.out.println("Gel all caars");
-        return ResponseEntity.status(HttpStatus.CREATED).body(carService.createCar(createCarRequest, token));
+    public ResponseEntity<CarResponse> createCar(@Valid @RequestBody CreateCarRequest createCarRequest) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(carService.createCar(createCarRequest));
     }
 
     @GetMapping
     @SecurityRequirement(name = "bearerToken")
     public ResponseEntity<Page<CarResponse>> getAllCars(
-            Pageable pageable,
+            @ParameterObject Pageable pageable,
             @RequestParam(required = false) FuelType fuelType,
             @RequestParam(required = false) String brand
     ) {

@@ -1,0 +1,68 @@
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    environment:
+      POSTGRES_DB: car_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SERVICES_AUTH_URL: ${SERVICES_AUTH_URL}
+      SERVICES_CAR_URL: ${SERVICES_CAR_URL}
+      SERVICES_CUSTOMER_URL: ${SERVICES_CUSTOMER_URL}
+      SERVICES_MEDIA_URL: ${SERVICES_MEDIA_URL}
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "8088:8088"
+    environment:
+      DB_URL: ${AUTH_DB_URL}
+      DB_USERNAME: ${AUTH_DB_USERNAME}
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      SECRET_KEY: ${AUTH_SECRET_KEY}
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+
+  car-service:
+    build: ./car-service
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: ${CAR_DB_URL}
+      DB_USERNAME: ${CAR_DB_USERNAME}
+      DB_PASSWORD: ${CAR_DB_PASSWORD}
+      SECRET_KEY: ${CAR_SECRET_KEY}
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+
+  customer-service:
+    build: ./customer-service
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: ${CUSTOMER_DB_URL}
+      DB_USERNAME: ${CUSTOMER_DB_USERNAME}
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      SECRET_KEY: ${CUSTOMER_SECRET_KEY}
+
+  media-service:
+    build: ./media-service
+    ports:
+      - "8083:8083"
+    environment:
+      CLOUD_NAME: ${CLOUD_NAME}
+      API_KEY: ${API_KEY}
+      API_SECRET: ${API_SECRET}
+
+volumes:
+  postgres_data:

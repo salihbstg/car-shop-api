@@ -15,6 +15,8 @@ import com.bastug.carservice.repository.CarRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.awt.*;
@@ -31,15 +33,18 @@ public class CarServiceImpl implements CarService {
     private final CustomerClient customerClient;
 
     @Override
-    public CarResponse createCar(CreateCarRequest createCarRequest,String token) {
-        if(carRepository.existsByPlate(createCarRequest.getPlate())){
+    public CarResponse createCar(CreateCarRequest createCarRequest) {
+        if (carRepository.existsByPlate(createCarRequest.getPlate())) {
             throw new DuplicatePlateException(createCarRequest.getPlate());
         }
-        CustomerResponse customer=customerClient.getCustomerByToken(token);
-        Car car=carMapper.toCar(createCarRequest);
-        List<ImageUrl> imageUrls=new ArrayList<>();
-        for(String url:createCarRequest.getImageUrls()){
-            ImageUrl imageUrl=new ImageUrl();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String token = "Bearer " + (String) authentication.getCredentials();
+        CustomerResponse customer = customerClient.getCustomerByToken(token);
+
+        Car car = carMapper.toCar(createCarRequest);
+        List<ImageUrl> imageUrls = new ArrayList<>();
+        for (String url : createCarRequest.getImageUrls()) {
+            ImageUrl imageUrl = new ImageUrl();
             imageUrl.setImageUrl(url);
             imageUrl.setCar(car);
             imageUrls.add(imageUrl);
@@ -47,7 +52,7 @@ public class CarServiceImpl implements CarService {
         car.setImageUrls(imageUrls);
         car.setCustomerId(customer.getId());
         carRepository.save(car);
-        CarResponse carResponse= carMapper.toCarResponse(car);
+        CarResponse carResponse = carMapper.toCarResponse(car);
         carResponse.setImageUrls(createCarRequest.getImageUrls());
         carResponse.setCustomerResponse(customer);
         return carResponse;
@@ -57,11 +62,11 @@ public class CarServiceImpl implements CarService {
     public Page<CarResponse> getAllCars(Pageable pageable) {
 
         return carRepository.findAll(pageable)
-                .map(car->{
-                    List<String> urls=new ArrayList<>();
-                    CarResponse carResponse=carMapper.toCarResponse(car);
+                .map(car -> {
+                    List<String> urls = new ArrayList<>();
+                    CarResponse carResponse = carMapper.toCarResponse(car);
                     carResponse.setCustomerResponse(customerClient.getCustomer(car.getCustomerId()));
-                    for(ImageUrl url:car.getImageUrls()){
+                    for (ImageUrl url : car.getImageUrls()) {
                         urls.add(url.getImageUrl());
                     }
                     carResponse.setImageUrls(urls);
@@ -71,7 +76,7 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public void deleteCar(Long id) {
-        Car car = carRepository.findById(id).orElseThrow(()-> new CarNotFoundException(id));
+        Car car = carRepository.findById(id).orElseThrow(() -> new CarNotFoundException(id));
         carRepository.delete(car);
     }
 
@@ -79,9 +84,9 @@ public class CarServiceImpl implements CarService {
     public CarResponse updateCar(Long id, UpdateCarRequest request) {
         Optional<Car> optionalCar = carRepository.findById(id);
         if (optionalCar.isPresent()) {
-            Car car=optionalCar.get();
+            Car car = optionalCar.get();
             car.setCustomerId(request.getCustomerId());
-            carMapper.updateCar(request,car);
+            carMapper.updateCar(request, car);
             carRepository.save(car);
             return carMapper.toCarResponse(car);
         }
@@ -92,24 +97,24 @@ public class CarServiceImpl implements CarService {
     public CarResponse getCarById(Long id) {
         Optional<Car> optionalCar = carRepository.findById(id);
 
-        return optionalCar.map((car)->{
-            List<String> urls=new ArrayList<>();
-            CarResponse carResponse=carMapper.toCarResponse(car);
-            for(ImageUrl url:car.getImageUrls()){
+        return optionalCar.map((car) -> {
+            List<String> urls = new ArrayList<>();
+            CarResponse carResponse = carMapper.toCarResponse(car);
+            for (ImageUrl url : car.getImageUrls()) {
                 urls.add(url.getImageUrl());
             }
             carResponse.setImageUrls(urls);
             carResponse.setCustomerResponse(customerClient.getCustomer(car.getCustomerId()));
             return carResponse;
-        }).orElseThrow(()-> new CarNotFoundException(id));
+        }).orElseThrow(() -> new CarNotFoundException(id));
     }
 
     @Override
     public Page<CarResponse> getCarsByBrand(String brand, Pageable pageable) {
-        return carRepository.findByBrandContainingIgnoreCase(brand,pageable).map(car->{
-            List<String> urls=new ArrayList<>();
-            CarResponse carResponse=carMapper.toCarResponse(car);
-            for(ImageUrl url:car.getImageUrls()){
+        return carRepository.findByBrandContainingIgnoreCase(brand, pageable).map(car -> {
+            List<String> urls = new ArrayList<>();
+            CarResponse carResponse = carMapper.toCarResponse(car);
+            for (ImageUrl url : car.getImageUrls()) {
                 urls.add(url.getImageUrl());
             }
             carResponse.setImageUrls(urls);
@@ -120,10 +125,10 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public Page<CarResponse> getCarsByFuelType(FuelType fuelType, Pageable pageable) {
-        return carRepository.findByFuelType(fuelType,pageable).map(car->{
-            List<String> urls=new ArrayList<>();
-            CarResponse carResponse=carMapper.toCarResponse(car);
-            for(ImageUrl url:car.getImageUrls()){
+        return carRepository.findByFuelType(fuelType, pageable).map(car -> {
+            List<String> urls = new ArrayList<>();
+            CarResponse carResponse = carMapper.toCarResponse(car);
+            for (ImageUrl url : car.getImageUrls()) {
                 urls.add(url.getImageUrl());
             }
             carResponse.setImageUrls(urls);
@@ -134,12 +139,12 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public Page<CarResponse> getCarsByBrandAndFuelType(FuelType fuelType, String brand, Pageable pageable) {
-        return carRepository.findByFuelTypeAndBrandContainingIgnoreCase(fuelType,brand,pageable).map(car->{
-            List<String> urls=new ArrayList<>();
-            for(ImageUrl url:car.getImageUrls()){
+        return carRepository.findByFuelTypeAndBrandContainingIgnoreCase(fuelType, brand, pageable).map(car -> {
+            List<String> urls = new ArrayList<>();
+            for (ImageUrl url : car.getImageUrls()) {
                 urls.add(url.getImageUrl());
             }
-            CarResponse carResponse=carMapper.toCarResponse(car);
+            CarResponse carResponse = carMapper.toCarResponse(car);
             carResponse.setImageUrls(urls);
             carResponse.setCustomerResponse(customerClient.getCustomer(car.getCustomerId()));
             return carResponse;
@@ -148,15 +153,15 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public List<CarResponse> getCarsByCustomerId(Long id) {
-        List<Car> cars=carRepository.findByCustomerId(id);
-        List<CarResponse> carResponses=new ArrayList<>();
-        CustomerResponse customerResponse=customerClient.getCustomer(id);
-        for(Car car:cars){
-            List<String> urls=new ArrayList<>();
-            for(ImageUrl imageUrl:car.getImageUrls()){
+        List<Car> cars = carRepository.findByCustomerId(id);
+        List<CarResponse> carResponses = new ArrayList<>();
+        CustomerResponse customerResponse = customerClient.getCustomer(id);
+        for (Car car : cars) {
+            List<String> urls = new ArrayList<>();
+            for (ImageUrl imageUrl : car.getImageUrls()) {
                 urls.add(imageUrl.getImageUrl());
             }
-            CarResponse carResponse=carMapper.toCarResponse(car);
+            CarResponse carResponse = carMapper.toCarResponse(car);
             carResponse.setImageUrls(urls);
             carResponse.setCustomerResponse(customerResponse);
             carResponses.add(carResponse);

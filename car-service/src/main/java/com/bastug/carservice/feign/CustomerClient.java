@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(
         name = "customer-service",
-        url = "http://localhost:8081/api/v1/customers",
+        url = "${services.customer.url}/api/v1/customers",
         configuration = FeignConfig.class
 )
 public interface CustomerClient {

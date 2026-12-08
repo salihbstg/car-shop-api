@@ -11,7 +11,7 @@ import java.util.List;
 
 
 public interface CarService {
-    CarResponse createCar(CreateCarRequest createCarRequest,String token);
+    CarResponse createCar(CreateCarRequest createCarRequest);
 
     Page<CarResponse> getAllCars(Pageable pageable);
 
