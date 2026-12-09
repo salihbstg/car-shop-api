@@ -19,7 +19,8 @@ public class CorsConfig {
         config.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173",
-                        "http://127.0.0.1:8088"
+                        "http://127.0.0.1:8088",
+                        "https://38.3.137.10:8443"
                 )
         );
 
